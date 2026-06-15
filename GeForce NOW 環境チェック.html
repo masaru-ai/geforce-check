@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GeForce NOW 環境チェック</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Meiryo', sans-serif; background: #f5f5f7; color: #1d1d1f; min-height: 100vh; padding: 20px 16px 40px; }
+  h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .subtitle { font-size: 14px; color: #6e6e73; margin-bottom: 24px; }
+  .section-label { font-size: 11px; font-weight: 600; color: #6e6e73; text-transform: uppercase; letter-spacing: 0.06em; margin: 24px 0 10px; }
+  .q-card { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 10px; }
+  .q-num { font-size: 11px; color: #aeaeb2; font-weight: 500; margin-bottom: 4px; }
+  .q-text { font-size: 16px; font-weight: 600; margin-bottom: 14px; line-height: 1.4; }
+  .opt { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px; border: 1.5px solid #e5e5ea; background: #fafafa; margin-bottom: 8px; cursor: pointer; transition: all 0.15s; -webkit-tap-highlight-color: transparent; }
+  .opt:last-child { margin-bottom: 0; }
+  .opt.selected { border-color: #0071e3; background: #e8f0fb; }
+  .opt input { display: none; }
+  .circle { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #c7c7cc; background: #fff; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .opt.selected .circle { background: #0071e3; border-color: #0071e3; }
+  .opt.selected .circle::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff; display: block; }
+  .checkbox-circle { width: 20px; height: 20px; border-radius: 6px; border: 2px solid #c7c7cc; background: #fff; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .opt.selected .checkbox-circle { background: #0071e3; border-color: #0071e3; }
+  .opt.selected .checkbox-circle::after { content: '✓'; font-size: 12px; color: #fff; font-weight: 700; }
+  .opt label { font-size: 15px; color: #1d1d1f; cursor: pointer; line-height: 1.4; flex: 1; }
+  .opt.selected label { color: #0071e3; font-weight: 500; }
+  .submit-btn { width: 100%; padding: 16px; margin-top: 24px; font-size: 17px; font-weight: 600; background: #0071e3; border: none; border-radius: 14px; color: #fff; cursor: pointer; letter-spacing: -0.01em; }
+  .submit-btn:active { background: #0055b3; transform: scale(0.98); }
+  .submit-btn:disabled { background: #aeaeb2; }
+  .result { display: none; background: #fff; border-radius: 16px; padding: 20px; margin-top: 16px; }
+  .result-title { font-size: 17px; font-weight: 700; margin-bottom: 16px; }
+  .tip { display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #f5f5f7; margin-bottom: 10px; font-size: 14px; line-height: 1.6; }
+  .tip-icon { font-size: 20px; flex-shrink: 0; }
+  .tip-text { color: #3a3a3c; }
+  .tip.good { background: #e8f5e9; }
+  .tip.good .tip-text { color: #1b5e20; }
+</style>
+</head>
+<body>
+
+<h1>GeForce NOW<br>環境チェック</h1>
+<p class="subtitle">答えてね！改善ポイントを教えるよ🎮</p>
+
+<div class="section-label">Wi-Fi環境</div>
+
+<div class="q-card">
+  <div class="q-num">Q1</div>
+  <div class="q-text">どこでゲームしてる？</div>
+  <div class="opts" id="q1">
+    <div class="opt" data-name="q1" data-value="same"><div class="circle"></div><label>ルーターと同じ部屋</label></div>
+    <div class="opt" data-name="q1" data-value="near"><div class="circle"></div><label>ルーターの近く（別の部屋）</label></div>
+    <div class="opt" data-name="q1" data-value="far"><div class="circle"></div><label>ルーターから遠い部屋</label></div>
+    <div class="opt" data-name="q1" data-value="unknown"><div class="circle"></div><label>ルーターがどこかわからない</label></div>
+  </div>
+</div>
+
+<div class="q-card">
+  <div class="q-num">Q2</div>
+  <div class="q-text">Wi-Fiのアンテナは何本立ってる？</div>
+  <div class="opts" id="q2">
+    <div class="opt" data-name="q2" data-value="full"><div class="circle"></div><label>全部（4本くらい）</label></div>
+    <div class="opt" data-name="q2" data-value="half"><div class="circle"></div><label>半分くらい（2〜3本）</label></div>
+    <div class="opt" data-name="q2" data-value="low"><div class="circle"></div><label>1本以下</label></div>
+  </div>
+</div>
+
+<div class="q-card">
+  <div class="q-num">Q3</div>
+  <div class="q-text">Wi-Fiの名前に「5G」や「A」ってついてる？</div>
+  <div class="opts" id="q3">
+    <div class="opt" data-name="q3" data-value="yes"><div class="circle"></div><label>ついてるやつに繋いでる</label></div>
+    <div class="opt" data-name="q3" data-value="no"><div class="circle"></div><label>ついてないやつに繋いでる</label></div>
+    <div class="opt" data-name="q3" data-value="unknown"><div class="circle"></div><label>わからない</label></div>
+  </div>
+</div>
+
+<div class="section-label">ゲームの時間帯</div>
+
+<div class="q-card">
+  <div class="q-num">Q4</div>
+  <div class="q-text">よくゲームする時間は？（複数OK）</div>
+  <div class="opts" id="q4">
+    <div class="opt" data-name="q4" data-value="morning" data-multi="true"><div class="checkbox-circle"></div><label>午前中（〜12時）</label></div>
+    <div class="opt" data-name="q4" data-value="afternoon" data-multi="true"><div class="checkbox-circle"></div><label>昼〜夕方（12〜18時）</label></div>
+    <div class="opt" data-name="q4" data-value="evening" data-multi="true"><div class="checkbox-circle"></div><label>夜（18〜21時）</label></div>
+    <div class="opt" data-name="q4" data-value="late" data-multi="true"><div class="checkbox-circle"></div><label>夜遅め（21時以降）</label></div>
+  </div>
+</div>
+
+<div class="q-card">
+  <div class="q-num">Q5</div>
+  <div class="q-text">待ち時間が長くなるのはいつ？</div>
+  <div class="opts" id="q5">
+    <div class="opt" data-name="q5" data-value="always"><div class="circle"></div><label>いつも長い</label></div>
+    <div class="opt" data-name="q5" data-value="evening"><div class="circle"></div><label>夜だけ長い</label></div>
+    <div class="opt" data-name="q5" data-value="weekend"><div class="circle"></div><label>週末だけ長い</label></div>
+    <div class="opt" data-name="q5" data-value="random"><div class="circle"></div><label>バラバラ</label></div>
+  </div>
+</div>
+
+<button class="submit-btn" onclick="showResult()">結果を見る</button>
+
+<div class="result" id="result">
+  <div class="result-title">📊 改善ポイント</div>
+  <div id="tips"></div>
+</div>
+
+<script>
+document.querySelectorAll('.opt').forEach(opt => {
+  opt.addEventListener('click', () => {
+    const name = opt.dataset.name;
+    const isMulti = opt.dataset.multi === 'true';
+    if (!isMulti) {
+      document.querySelectorAll('.opt[data-name="' + name + '"]').forEach(o => o.classList.remove('selected'));
+    }
+    opt.classList.toggle('selected');
+  });
+});
+
+function getVal(name) {
+  const el = document.querySelector('.opt[data-name="' + name + '"].selected');
+  return el ? el.dataset.value : null;
+}
+function getVals(name) {
+  return Array.from(document.querySelectorAll('.opt[data-name="' + name + '"].selected')).map(e => e.dataset.value);
+}
+
+function showResult() {
+  const q1 = getVal('q1');
+  const q2 = getVal('q2');
+  const q3 = getVal('q3');
+  const q4 = getVals('q4');
+  const q5 = getVal('q5');
+
+  const tips = [];
+
+  if (q1 === 'far' || q1 === 'unknown') {
+    tips.push({ icon: '📍', text: 'ルーターから遠いかも。できるだけルーターの近くでやってみよう。' });
+  }
+  if (q2 === 'half' || q2 === 'low') {
+    tips.push({ icon: '📶', text: '電波が弱い！ルーターの近くに移動するか、中継器を置くといいかも。' });
+  }
+  if (q3 === 'no' || q3 === 'unknown') {
+    tips.push({ icon: '⚡', text: '2.4GHzに繋いでいる可能性あり。「5G」や「A」がついたWi-Fiに切り替えると速くなるよ！' });
+  }
+  if (q4.includes('evening') || q4.includes('late')) {
+    tips.push({ icon: '🕐', text: '夜はサーバーが混んで待ち時間が長くなりやすい。午前中や昼間に試してみよう。' });
+  }
+  if (q5 === 'always') {
+    tips.push({ icon: '🌐', text: 'GeForce NOWの設定 → サーバーの場所 を「JP East」から「JP West」や「KR」に変えてみよう。' });
+  }
+  if (q5 === 'evening' || q5 === 'weekend') {
+    tips.push({ icon: '⏰', text: '混雑時間の問題。土曜午前中や平日昼間なら待ち時間が短くなるはず。' });
+  }
+  if (tips.length === 0) {
+    tips.push({ icon: '✅', text: '環境はバッチリ！GeForce NOW設定でサーバーを変えると、さらに改善するかも。', good: true });
+  }
+
+  const tipsEl = document.getElementById('tips');
+  tipsEl.innerHTML = tips.map(t =>
+    '<div class="tip' + (t.good ? ' good' : '') + '"><div class="tip-icon">' + t.icon + '</div><div class="tip-text">' + t.text + '</div></div>'
+  ).join('');
+
+  const result = document.getElementById('result');
+  result.style.display = 'block';
+  result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+</body>
+</html>
